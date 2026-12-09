@@ -23,8 +23,8 @@ let
   ziti_sdk_src = fetchFromGitHub {
     owner = "openziti";
     repo = "ziti-sdk-c";
-    tag = "1.15.0";
-    hash = "sha256-o1Hcrqz+e2vJZjnPxIAgy5xKwu+M24o/Knh99dwTR3I=";
+    tag = "1.22.1";
+    hash = "sha256-RVrVo6sGDijyuEGkUPQ1btaTZZ1C/rdKcUSYrHmNrI8=";
   };
   lwip_src = fetchFromGitHub {
     owner = "lwip-tcpip";
@@ -47,19 +47,19 @@ let
   tlsuv_src = fetchFromGitHub {
     owner = "openziti";
     repo = "tlsuv";
-    rev = "v0.41.1";
-    hash = "sha256-mT1K8OpwE+brdEc6ik8jMhEsXGuEh5nqfY3urx7IQiA=";
+    rev = "v0.46.3";
+    hash = "sha256-TfBXL7Wyhv//Sfo5are/Qdp90SnELJL3iHd748iF4To=";
   };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "ziti-edge-tunnel";
-  version = "1.15.1";
+  version = "1.22.1";
 
   src = fetchFromGitHub {
     owner = "openziti";
     repo = "ziti-tunnel-sdk-c";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-ZSTurUxd5tsnK/cCEynKLjSoaJUCOJQNLZ9RE5Mf3oU=";
+    hash = "sha256-TT0cJedR/6znWTzPpYfp9XywWuslTkLRBeuATV4REwQ=";
   };
 
   postPatch = ''
@@ -99,7 +99,7 @@ stdenv.mkDerivation (finalAttrs: {
     (cmakeBool "DISABLE_SEMVER_VERIFICATION" true)
     (cmakeBool "DISABLE_LIBSYSTEMD_FEATURE" true) # Disable direct integration to use resolvectl fallback
     (cmakeFeature "ZITI_SDK_DIR" "${ziti_sdk_src}")
-    (cmakeFeature "ZITI_SDK_VERSION" "1.15.0")
+    (cmakeFeature "ZITI_SDK_VERSION" "1.22.1")
     # Ensure a concrete version is embedded; upstream library stringifies ZITI_VERSION
     (cmakeFeature "CMAKE_C_FLAGS" "-DZITI_VERSION=v${finalAttrs.version}")
     (cmakeFeature "CMAKE_CXX_FLAGS" "-DZITI_VERSION=v${finalAttrs.version}")

@@ -22,35 +22,32 @@
       overlay =
         final: prev:
         let
-          # Ziti requires Go >= 1.26.2. Keep this Go private to Ziti builds so
-          # applying the overlay does not replace nixpkgs' go_1_26 globally.
-          zitiGo_1_26 =
-            if prev.lib.versionAtLeast prev.buildPackages.go_1_26.version "1.26.2" then
-              prev.buildPackages.go_1_26
+          # Ziti v2 requires Go >= 1.27.1. Prefer nixpkgs' default buildGoModule
+          # when it already meets the minimum, otherwise fall back to
+          # buildGo127Module without overriding Go globally.
+          zitiBuildGoModule =
+            if prev.lib.versionAtLeast prev.buildPackages.go.version "1.27.1" then
+              prev.buildGoModule
+            else if
+              prev ? buildGo127Module
+              && prev.buildPackages ? go_1_27
+              && prev.lib.versionAtLeast prev.buildPackages.go_1_27.version "1.27.1"
+            then
+              prev.buildGo127Module
             else
-              prev.buildPackages.go_1_26.overrideAttrs (_old: rec {
-                version = "1.26.2";
-                src = prev.fetchurl {
-                  url = "https://go.dev/dl/go${version}.src.tar.gz";
-                  hash = "sha256-LpHrtpR6lulDb7KzkmqIAu/mOm03Xf/sT4Kqnb1v1Ds=";
-                };
-              });
-
-          zitiBuildGo126Module = prev.callPackage (prev.path + "/pkgs/build-support/go/module.nix") {
-            go = zitiGo_1_26;
-          };
+              prev.buildGoModule;
         in
         {
           stc = prev.stc or (final.callPackage ./pkgs/stc { });
           ziti_1 = final.callPackage ./pkgs/ziti {
-            buildGo126Module = zitiBuildGo126Module;
+            buildGoModule = zitiBuildGoModule;
             version = "1.6.15";
             srcHash = "sha256-Lvm7iWKDx3IYUsWTzrpuEaKSp0A/5zUGO+XxOJwzCkY=";
             vendorHash = "sha256-nGOSIwyIYYN1lKMDbQIuv2Sui6Y1f8A3/7RldSe1u4s=";
             modulePath = "github.com/openziti/ziti";
           };
           ziti_2 = final.callPackage ./pkgs/ziti {
-            buildGo126Module = zitiBuildGo126Module;
+            buildGoModule = zitiBuildGoModule;
           };
           ziti = final.ziti_2;
           ziti-edge-tunnel = final.callPackage ./pkgs/ziti-edge-tunnel { };

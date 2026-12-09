@@ -1,15 +1,15 @@
 {
   lib,
-  buildGo126Module,
+  buildGoModule,
   fetchFromGitHub,
   versionCheckHook,
-  version ? "2.0.0",
-  srcHash ? "sha256-JFEj4AYfyJl4OWCgFL2Vb+/YYig5rNnTmqmd5Xr4LUY=",
-  vendorHash ? "sha256-6U9iQrU1SESdhY2CQz2ZMcA4MknfCc4Ah6v6JClJ78c=",
+  version ? "2.0.9",
+  srcHash ? "sha256-ZyA6LwUFLI4EFtp72YhBlMCYtQFjrkfPC7RBx/DhFh0=",
+  vendorHash ? "sha256-Hp5KK0uIK0Q6o+pZjRIoOZ83C6dViiwGwu4RUqxoCq8=",
   modulePath ? "github.com/openziti/ziti/v2",
 }:
 
-buildGo126Module (finalAttrs: {
+buildGoModule (finalAttrs: {
   pname = "ziti";
   inherit version;
 
